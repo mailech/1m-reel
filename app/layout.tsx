@@ -9,18 +9,18 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "Sixty — one-minute reels for brands",
+  title: "LetShoot — one-minute reels for brands",
   description:
     "We write, film and edit one-minute vertical reels for brands, delivered in seven days for Instagram, TikTok and YouTube Shorts.",
   openGraph: {
-    title: "Sixty — one-minute reels for brands",
+    title: "LetShoot — one-minute reels for brands",
     description: "Scripted, filmed and edited vertical reels, delivered in seven days.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1f3fd6",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

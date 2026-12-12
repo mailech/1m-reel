@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Logo from "./Logo";
 
 const links = [
   { href: "#structure", label: "How it works" },
@@ -13,12 +14,12 @@ const NAV_MID = 34; // vertical middle of the 68px header
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
-  const [onDark, setOnDark] = useState(true);
+  const [onAlt, setOnAlt] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
-  // The header stays transparent; its text flips to white over the blue and dark sections.
+  // The header stays transparent; over the red sign-up section its button switches to white.
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -28,11 +29,11 @@ export default function Nav() {
       setCollapsed(fold);
       // On desktop, back at the top the full links show again, so the menu state resets.
       if (!fold && window.matchMedia("(min-width: 821px)").matches) setOpen(false);
-      const dark = Array.from(document.querySelectorAll<HTMLElement>("[data-nav-dark]")).some((el) => {
+      const alt = Array.from(document.querySelectorAll<HTMLElement>("[data-nav-alt]")).some((el) => {
         const r = el.getBoundingClientRect();
         return r.top <= NAV_MID && r.bottom >= NAV_MID;
       });
-      setOnDark(dark);
+      setOnAlt(alt);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -60,7 +61,7 @@ export default function Nav() {
 
   const cls = [
     "nav",
-    onDark ? "nav-dark" : "nav-light",
+    onAlt ? "nav-alt" : "nav-base",
     scrolled ? "is-scrolled" : "",
     collapsed ? "is-collapsed" : "",
     open ? "is-open" : "",
@@ -71,7 +72,7 @@ export default function Nav() {
   return (
     <header className={cls} ref={headerRef}>
       <div className="nav-inner">
-        <a href="#top" className="wordmark">sixty</a>
+        <a href="#top" className="wordmark" aria-label="LetShoot, back to top"><Logo /></a>
         <nav className={`nav-links ${open ? "is-open" : ""}`} aria-label="Main">
           {links.map((l) => (
             <a key={l.href} href={l.href} onClick={() => setOpen(false)}>{l.label}</a>

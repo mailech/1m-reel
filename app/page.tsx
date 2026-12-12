@@ -4,10 +4,13 @@ import Anatomy from "@/components/Anatomy";
 import Work from "@/components/Work";
 import { Process, Pricing, Faq } from "@/components/Sections";
 import Cta from "@/components/Cta";
+import Logo from "@/components/Logo";
+import Intro from "@/components/Intro";
 
 export default function Home() {
   return (
     <>
+      <Intro />
       <Nav />
       <main>
         <Hero />
@@ -18,13 +21,13 @@ export default function Home() {
         <Faq />
         <Cta />
       </main>
-      <footer className="footer" data-nav-dark>
+      <footer className="footer">
         <div className="wrap">
           <div className="footer-top">
             <div className="footer-brand">
-              <a href="#top" className="wordmark">sixty</a>
+              <a href="#top" className="wordmark" aria-label="LetShoot, back to top"><Logo /></a>
               <p>One-minute reels for brands. Written, filmed and edited in a week.</p>
-              <a href="#contact" className="btn btn-light">Book a 15-minute call</a>
+              <a href="#contact" className="btn btn-primary">Book a 15-minute call</a>
             </div>
 
             <nav className="footer-col" aria-label="Studio">
@@ -38,7 +41,7 @@ export default function Home() {
 
             <nav className="footer-col" aria-label="Social">
               <h3>Follow</h3>
-              <a href="#">Instagram</a>
+              <a href="https://www.instagram.com/letshoot4/" target="_blank" rel="noopener noreferrer">Instagram</a>
               <a href="#">TikTok</a>
               <a href="#">YouTube</a>
               <a href="#">LinkedIn</a>
@@ -53,7 +56,7 @@ export default function Home() {
           </div>
 
           <div className="footer-bottom">
-            <small>© {new Date().getFullYear()} Sixty Studio. Photos from Unsplash.</small>
+            <small>© {new Date().getFullYear()} LetShoot. Photos from Unsplash.</small>
             <a href="#top">Back to top</a>
           </div>
         </div>

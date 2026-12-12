@@ -1,18 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { heroScript, backReels } from "@/lib/content";
+import { heroScript } from "@/lib/content";
 
 // 60 reel-seconds play back in 16 real seconds.
 const LOOP_MS = 16000;
 const N = heroScript.length;
 const TAP_GAP = 280; // ms between taps that counts as a double-tap
 const HOLD_MS = 320; // press this long to pause
-
-// Fixed waveform so server and client render the same bars.
-const WAVE = Array.from({ length: 56 }, (_, i) =>
-  Math.min(100, Math.round(28 + 26 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * 0.45)) + (i % 5) * 6))
-);
 
 type Heart = { id: number; x: number; y: number };
 
@@ -23,7 +18,6 @@ const segAt = (t: number) => {
 
 export default function ReelFrame() {
   const [pos, setPos] = useState({ seg: 0, word: -1 });
-  const [sec, setSec] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hearts, setHearts] = useState<Heart[]>([]);
   const [likes, setLikes] = useState(0);
@@ -32,10 +26,7 @@ export default function ReelFrame() {
   const pausedRef = useRef(false);
   const tcRef = useRef<HTMLSpanElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
-  const headRef = useRef<HTMLSpanElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
-  const tracksRef = useRef<HTMLDivElement>(null);
 
   // ---- clock ----
   useEffect(() => {
@@ -46,7 +37,6 @@ export default function ReelFrame() {
     let raf = 0;
     let prev = -1;
     let lastKey = "";
-    let lastSec = -1;
 
     const tick = (now: number) => {
       const dt = prev < 0 ? 0 : Math.min(now - prev, 100);
@@ -62,8 +52,6 @@ export default function ReelFrame() {
       const whole = Math.floor(t);
       if (tcRef.current) tcRef.current.textContent = `0:${String(whole).padStart(2, "0")}`;
       if (barRef.current) barRef.current.style.transform = `scaleX(${t / 60})`;
-      if (headRef.current) headRef.current.style.left = `${(t / 60) * 100}%`;
-      if (whole !== lastSec) { lastSec = whole; setSec(whole); }
 
       const key = `${seg}-${word}`;
       if (key !== lastKey) { lastKey = key; setPos({ seg, word }); }
@@ -122,41 +110,12 @@ export default function ReelFrame() {
     else if (e.key.toLowerCase() === "l") addHeart(50, 40);
   };
 
-  // ---- tilt toward the cursor ----
-  const onStageMove = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    const el = stageRef.current!;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    el.style.setProperty("--ry", `${px * 14}deg`);
-    el.style.setProperty("--rx", `${py * -10}deg`);
-  };
-  const onStageLeave = () => {
-    stageRef.current?.style.setProperty("--ry", "0deg");
-    stageRef.current?.style.setProperty("--rx", "0deg");
-  };
-
-  // ---- scrub the editor timeline ----
-  const scrubbing = useRef(false);
-  const scrubTo = (clientX: number) => {
-    const r = tracksRef.current!.getBoundingClientRect();
-    const p = Math.min(Math.max((clientX - r.left) / r.width, 0), 0.999);
-    tRef.current = p * 60;
-  };
-
   const shotState = (i: number) =>
     i === pos.seg ? "is-on" : i === (pos.seg - 1 + N) % N ? "is-past" : "is-next";
 
   return (
-    <div className="stage" ref={stageRef} onPointerMove={onStageMove} onPointerLeave={onStageLeave}>
+    <div className="stage">
       <div className="stack">
-        {backReels.map((src, i) => (
-          <div key={src} className={`back-reel back-${i}`} aria-hidden="true">
-            <img src={src} alt="" />
-          </div>
-        ))}
-
         <div
           className={`frame ${paused ? "is-paused" : ""}`}
           ref={frameRef}
@@ -207,68 +166,6 @@ export default function ReelFrame() {
         </div>
       </div>
 
-      <div className="editor">
-        <div className="editor-top">
-          <span>reel_final_v3.mp4</span>
-          <span>0:{String(sec).padStart(2, "0")} / 1:00</span>
-        </div>
-        <div
-          className="editor-tracks"
-          ref={tracksRef}
-          role="slider"
-          tabIndex={0}
-          aria-label="Reel timeline"
-          aria-valuemin={0}
-          aria-valuemax={60}
-          aria-valuenow={sec}
-          aria-valuetext={`0:${String(sec).padStart(2, "0")}`}
-          onPointerDown={(e) => {
-            scrubbing.current = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            scrubTo(e.clientX);
-          }}
-          onPointerMove={(e) => { if (scrubbing.current) scrubTo(e.clientX); }}
-          onPointerUp={() => { scrubbing.current = false; }}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowRight") tRef.current = Math.min(tRef.current + 3, 59.9);
-            if (e.key === "ArrowLeft") tRef.current = Math.max(tRef.current - 3, 0);
-          }}
-        >
-          <div className="trk trk-video">
-            {heroScript.map((s, i) => (
-              <i
-                key={i}
-                className={i === pos.seg ? "is-on" : ""}
-                style={{ flexGrow: s.to - s.from, backgroundImage: `url(${s.img})` }}
-              />
-            ))}
-          </div>
-          <div className="trk trk-caps">
-            {heroScript.map((s, i) => (
-              <span key={i} style={{ flexGrow: s.to - s.from }}>
-                <b>{s.words.map((_, wi) => <i key={wi} />)}</b>
-              </span>
-            ))}
-          </div>
-          <div className="trk trk-audio">
-            {WAVE.map((h, i) => (
-              <i
-                key={i}
-                className={i / WAVE.length < sec / 60 ? "is-played" : ""}
-                style={{ height: `${h}%`, animationDelay: `${(i % 7) * -0.13}s` }}
-              />
-            ))}
-          </div>
-          <span className="editor-head" ref={headRef} />
-        </div>
-      </div>
-
-      <ul className="hints" aria-hidden="true">
-        <li><kbd>Tap</kbd> next shot</li>
-        <li><kbd>Double-tap</kbd> like</li>
-        <li><kbd>Hold</kbd> pause</li>
-        <li><kbd>Drag</kbd> the timeline</li>
-      </ul>
     </div>
   );
 }

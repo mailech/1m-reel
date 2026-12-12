@@ -32,7 +32,7 @@ export default function Cta() {
   const brand = brandFrom(email);
 
   return (
-    <section className="cta" id="contact" data-nav-dark>
+    <section className="cta" id="contact" data-nav-alt>
       <div className="wrap cta-inner">
         <div>
           <h2>Tell us what you sell. We&apos;ll send back three opening lines.</h2>

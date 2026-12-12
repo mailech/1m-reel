@@ -37,7 +37,7 @@ export function Pricing() {
               <p className="plan-price">{p.price}</p>
               <p className="plan-unit">{p.unit}</p>
               <ul>{p.items.map((it) => <li key={it}>{it}</li>)}</ul>
-              <a href="#contact" className={`btn ${p.featured ? "btn-light" : "btn-dark"}`}>
+              <a href="#contact" className={`btn ${p.featured ? "btn-light" : "btn-outline"}`}>
                 Book {p.name}
               </a>
             </div>

@@ -42,6 +42,10 @@ export default function Anatomy() {
   const b = beats[current];
   const sec = b.from + (b.to - b.from) * local;
 
+  // The example caption types itself out over the first 70% of each part's scroll.
+  const exampleWords = b.example.split(" ");
+  const shownWords = Math.max(1, Math.min(exampleWords.length, Math.ceil((local / 0.7) * exampleWords.length)));
+
   // Jump the page to the start of a part when its segment is clicked.
   const goTo = (i: number) => {
     const el = sectionRef.current;
@@ -96,10 +100,22 @@ export default function Anatomy() {
                 ))}
               </div>
             </div>
-            <figure className="beat-shot" key={`s${current}`}>
-              <img src={b.img} alt="" />
-              <figcaption>{b.example}</figcaption>
-            </figure>
+            <div className="beat-side" key={`s${current}`}>
+              <p className="beat-label">
+                <span className="rec-dot" /> On screen at 0:{String(Math.floor(sec)).padStart(2, "0")}
+              </p>
+              <p className="beat-caption" aria-label={b.example}>
+                {exampleWords.map((w, i) => (
+                  <span key={i} aria-hidden="true">
+                    <span className={i < shownWords - 1 ? "on" : i === shownWords - 1 ? "now" : ""}>{w}</span>{" "}
+                  </span>
+                ))}
+              </p>
+              <ul className="beat-moves">
+                {b.moves.map((m) => <li key={m}>{m}</li>)}
+              </ul>
+              <p className="beat-avoid"><b>Avoid</b> {b.avoid}</p>
+            </div>
           </div>
         </div>
       </div>
