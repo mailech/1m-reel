@@ -3,21 +3,26 @@
 import { useEffect, useRef, useState } from "react";
 import { beats } from "@/lib/content";
 
-export default function Anatomy() {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [sec, setSec] = useState(0);
+const N = beats.length;
 
-  // The playhead moves from 0:00 to 1:00 as the timeline crosses the viewport.
+/**
+ * A tall section with a pinned (sticky) stage. Scrolling through it plays the
+ * 60-second timeline, giving each of the four parts an equal share of the scroll,
+ * so the page only moves on after the last part.
+ */
+export default function Anatomy() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [progress, setProgress] = useState(0); // 0–1 across the whole section
+
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
-      const el = trackRef.current;
+      const el = sectionRef.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const p = Math.min(Math.max((vh * 0.85 - r.top) / (vh * 0.6), 0), 1);
-      setSec(p * 60);
+      const scrollable = r.height - window.innerHeight;
+      setProgress(scrollable > 0 ? Math.min(Math.max(-r.top / scrollable, 0), 1) : 0);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     update();
@@ -30,45 +35,73 @@ export default function Anatomy() {
     };
   }, []);
 
-  const found = beats.findIndex((b) => sec >= b.from && sec < b.to);
-  const current = found === -1 ? beats.length - 1 : found;
+  // Equal scroll per part; inside a part, time runs from its start to its end.
+  const pos = Math.min(progress * N, N - 0.0001);
+  const current = Math.floor(pos);
+  const local = pos - current;
+  const b = beats[current];
+  const sec = b.from + (b.to - b.from) * local;
+
+  // Jump the page to the start of a part when its segment is clicked.
+  const goTo = (i: number) => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const scrollable = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + (scrollable * (i + 0.02)) / N, behavior: "smooth" });
+  };
 
   return (
-    <section className="band" id="structure">
-      <div className="wrap">
-        <header className="band-head">
-          <h2>How we spend sixty seconds</h2>
-          <p>Every reel we make follows the same four-part structure. Scroll to play it through.</p>
-        </header>
+    <section className="anatomy" id="structure" ref={sectionRef}>
+      <div className="anatomy-pin">
+        <div className="wrap anatomy-inner">
+          <header className="band-head">
+            <h2>How we spend sixty seconds</h2>
+            <p>Every reel we make follows the same four parts. Keep scrolling to play it through.</p>
+          </header>
 
-        <div className="tl" ref={trackRef}>
-          <div className="tl-track">
-            {beats.map((b, i) => (
-              <div
-                key={b.label}
-                className={`tl-seg ${i === current ? "is-now" : ""} ${sec >= b.to ? "is-past" : ""}`}
-                style={{ flexGrow: b.to - b.from }}
-              >
-                <span>{b.label}</span>
+          <div className="tl">
+            <div className="tl-track">
+              {beats.map((bt, i) => (
+                <button
+                  type="button"
+                  key={bt.label}
+                  className={`tl-seg ${i === current ? "is-now" : ""} ${i < current ? "is-past" : ""}`}
+                  style={{ flexGrow: bt.to - bt.from }}
+                  onClick={() => goTo(i)}
+                  aria-label={`Go to ${bt.label}, ${bt.from} to ${bt.to} seconds`}
+                >
+                  <span>{bt.label}</span>
+                </button>
+              ))}
+              <div className="tl-head" style={{ left: `${(sec / 60) * 100}%` }} aria-hidden="true">
+                <span>0:{String(Math.floor(sec)).padStart(2, "0")}</span>
               </div>
-            ))}
-            <div className="tl-head" style={{ left: `${(sec / 60) * 100}%` }} aria-hidden="true">
-              <span>0:{String(Math.floor(sec)).padStart(2, "0")}</span>
+            </div>
+            <div className="tl-scale" aria-hidden="true">
+              <span>0:00</span><span>0:15</span><span>0:30</span><span>0:45</span><span>1:00</span>
             </div>
           </div>
-          <div className="tl-scale" aria-hidden="true">
-            <span>0:00</span><span>0:15</span><span>0:30</span><span>0:45</span><span>1:00</span>
+
+          <div className="beat" aria-live="polite">
+            <div className="beat-copy" key={`c${current}`}>
+              <p className="beat-count">Part {current + 1} of {N} <span>{b.from}–{b.to}s</span></p>
+              <h3>{b.label}</h3>
+              <p className="beat-text">{b.text}</p>
+              <div className="beat-dots" aria-hidden="true">
+                {beats.map((_, i) => (
+                  <i key={i} className={i < current ? "is-past" : i === current ? "is-now" : ""}>
+                    {i === current && <b style={{ transform: `scaleX(${local})` }} />}
+                  </i>
+                ))}
+              </div>
+            </div>
+            <figure className="beat-shot" key={`s${current}`}>
+              <img src={b.img} alt="" />
+              <figcaption>{b.example}</figcaption>
+            </figure>
           </div>
         </div>
-
-        <ol className="beats">
-          {beats.map((b, i) => (
-            <li key={b.label} className={i === current ? "is-now" : ""}>
-              <h3>{b.label} <small>{b.from}–{b.to}s</small></h3>
-              <p>{b.text}</p>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );

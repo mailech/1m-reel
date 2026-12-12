@@ -13,10 +13,22 @@ export const heroScript: Shot[] = [
 export const backReels = ["/media/latte.jpg", "/media/creator.jpg"];
 
 export const beats = [
-  { label: "Hook", from: 0, to: 3, text: "One line or image that gives a reason to keep watching. No logo, no intro." },
-  { label: "Setup", from: 3, to: 15, text: "Just enough context to make the viewer want the answer." },
-  { label: "Payoff", from: 15, to: 45, text: "The result, the reveal or the how-to. Cut to the beat of the music." },
-  { label: "Ask", from: 45, to: 60, text: "One clear next step: follow, save, shop or comment. Then it loops." },
+  {
+    label: "Hook", from: 0, to: 3, img: "/media/phone.jpg", example: "This costs less than your coffee.",
+    text: "One line or image that gives a reason to keep watching. No logo, no intro.",
+  },
+  {
+    label: "Setup", from: 3, to: 15, img: "/media/write.jpg", example: "Most people get this wrong for one reason.",
+    text: "Just enough context to make the viewer want the answer.",
+  },
+  {
+    label: "Payoff", from: 15, to: 45, img: "/media/edit.jpg", example: "Here's what changed after one week.",
+    text: "The result, the reveal or the how-to. Cut to the beat of the music.",
+  },
+  {
+    label: "Ask", from: 45, to: 60, img: "/media/clock.jpg", example: "Follow for part two.",
+    text: "One clear next step: follow, save, shop or comment. Then it loops.",
+  },
 ];
 
 export const reels = [
